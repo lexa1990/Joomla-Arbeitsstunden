@@ -6,6 +6,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Table\Table;
+use SMC\Component\Arbeitsstunden\Administrator\Helper\MemberGroupHelper;
 
 class EntryTable extends Table
 {
@@ -22,6 +23,12 @@ class EntryTable extends Table
 
 		if ($this->user_id < 1 || !Factory::getUser($this->user_id)->id) {
 			$this->setError('Bitte wählen Sie einen gültigen Joomla-Benutzer aus.');
+
+			return false;
+		}
+
+		if (!MemberGroupHelper::isMember(Factory::getDbo(), $this->user_id)) {
+			$this->setError('Bitte wählen Sie einen Benutzer aus der Joomla-Benutzergruppe "Mitglieder" aus.');
 
 			return false;
 		}
