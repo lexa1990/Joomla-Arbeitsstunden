@@ -3,7 +3,7 @@
 	<name>COM_ARBEITSSTUNDEN</name>
 	<author>SMC</author>
 	<creationDate>2026-11</creationDate>
-	<version>1.4.5</version>
+	<version>1.4.6</version>
 	<description>COM_ARBEITSSTUNDEN_XML_DESCRIPTION</description>
 	<namespace path="src">SMC\Component\Arbeitsstunden</namespace>
 	<scriptfile>script.php</scriptfile>

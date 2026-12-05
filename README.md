@@ -24,6 +24,8 @@ Die Berechtigung `core.view` erlaubt den Seitenaufruf; die Einträge bleiben nac
 
 Ein Eintrag enthält Benutzer, Datum, Arbeitsstunden und eine optionale Notiz. Stundenwerte werden serverseitig auf den Bereich 0 bis 24 geprüft. Die Ansichten zeigen außerdem Jahressummen pro Benutzer; Mitglieder sehen nur ihre eigenen Summen. Die Eintragsübersicht ist auf 50 Einträge pro Seite begrenzt.
 
+Berücksichtigt werden ausschließlich Benutzer, die direkt der Joomla-Benutzergruppe „Mitglieder“ zugeordnet sind. Nur diese Benutzer können für Arbeitsstunden ausgewählt und gespeichert werden; Einträge, Jahressummen, Befreiungen und Abrechnungen außerhalb dieser Gruppe werden nicht angezeigt. Bestehende Datensätze bleiben in der Datenbank erhalten.
+
 Das Installationsarchiv `com_arbeitsstunden.zip` enthält `com_arbeitsstunden.xml` direkt in der Archivwurzel.
 
 Bei einem Update einer älteren Installation bleibt deren bisherige Datenbankspalte für Überstunden unbenutzt erhalten; bestehende Arbeitsstunden-Daten bleiben erhalten.
