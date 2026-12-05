@@ -7,6 +7,6 @@
 		<field name="exempt_over_age" type="number" label="COM_ARBEITSSTUNDEN_EXEMPT_OVER_AGE" description="COM_ARBEITSSTUNDEN_EXEMPT_OVER_AGE_DESC" min="0" max="120" step="1" default="0" />
 	</fieldset>
 	<fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL">
-		<field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" component="com_arbeitsstunden" section="component" />
+		<field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" filter="rules" validate="rules" component="com_arbeitsstunden" section="component" />
 	</fieldset>
 </config>
