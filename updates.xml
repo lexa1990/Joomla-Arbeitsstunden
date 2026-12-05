@@ -5,12 +5,12 @@
     <description>Arbeitsstunden-Komponente fuer Joomla</description>
     <element>com_arbeitsstunden</element>
     <type>component</type>
-    <version>1.4.2</version>
+    <version>1.4.5</version>
     <infourl>https://github.com/lexa1990/Joomla-Arbeitsstunden</infourl>
     <downloads>
-      <downloadurl type="full" format="zip">https://github.com/lexa1990/Joomla-Arbeitsstunden/releases/download/v1.4.2/com_arbeitsstunden.zip</downloadurl>
+      <downloadurl type="full" format="zip">https://github.com/lexa1990/Joomla-Arbeitsstunden/releases/download/v1.4.5/com_arbeitsstunden.zip</downloadurl>
     </downloads>
-    <sha256>d093a3eda368de34830121a12345fb2928fb8e1924d9002fed2ffe36083d6a0a</sha256>
+    <sha256>858d4e6e0479c66a030382f25a6c9da7e8a322c5ab532bbd5a58e2f1871312a7</sha256>
     <targetplatform name="joomla" version="6.*" />
   </update>
 </updates>
