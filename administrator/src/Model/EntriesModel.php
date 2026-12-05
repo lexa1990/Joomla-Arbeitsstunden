@@ -6,6 +6,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\ListModel;
+use SMC\Component\Arbeitsstunden\Administrator\Helper\MemberGroupHelper;
 
 class EntriesModel extends ListModel
 {
@@ -21,10 +22,14 @@ class EntriesModel extends ListModel
 	protected function getListQuery()
 	{
 		$db = Factory::getDbo();
+		$groupId = MemberGroupHelper::getGroupId($db);
 		$query = $db->getQuery(true)
 			->select(['a.*', $db->quoteName('u.name', 'user_name')])
 			->from($db->quoteName('#__arbeitsstunden_entries', 'a'))
 			->join('LEFT', $db->quoteName('#__users', 'u') . ' ON ' . $db->quoteName('u.id') . ' = ' . $db->quoteName('a.user_id'))
+			->join('INNER', $db->quoteName('#__user_usergroup_map', 'member_map')
+				. ' ON ' . $db->quoteName('member_map.user_id') . ' = ' . $db->quoteName('a.user_id')
+				. ' AND ' . $db->quoteName('member_map.group_id') . ' = ' . $groupId)
 			->order($db->quoteName('a.entry_date') . ' DESC, ' . $db->quoteName('a.id') . ' DESC');
 
 		$year = (int) $this->getState('filter.year', (int) date('Y'));
@@ -37,6 +42,7 @@ class EntriesModel extends ListModel
 	public function getAnnualTotals(): array
 	{
 		$db = Factory::getDbo();
+		$groupId = MemberGroupHelper::getGroupId($db);
 		$year = (int) $this->getState('filter.year', (int) date('Y'));
 		$params = \Joomla\CMS\Component\ComponentHelper::getParams('com_arbeitsstunden');
 		$query = $db->getQuery(true)
@@ -49,6 +55,9 @@ class EntriesModel extends ListModel
 				'COALESCE(' . $db->quoteName('s.settled') . ', 0) AS ' . $db->quoteName('settled'),
 			])
 			->from($db->quoteName('#__users', 'u'))
+			->join('INNER', $db->quoteName('#__user_usergroup_map', 'member_map')
+				. ' ON ' . $db->quoteName('member_map.user_id') . ' = ' . $db->quoteName('u.id')
+				. ' AND ' . $db->quoteName('member_map.group_id') . ' = ' . $groupId)
 			->join('LEFT', $db->quoteName('#__arbeitsstunden_entries', 'a') . ' ON ' . $db->quoteName('a.user_id') . ' = ' . $db->quoteName('u.id')
 				. ' AND ' . $db->quoteName('a.entry_date') . ' >= ' . $db->quote($year . '-01-01')
 				. ' AND ' . $db->quoteName('a.entry_date') . ' <= ' . $db->quote($year . '-12-31'))
@@ -81,16 +90,23 @@ class EntriesModel extends ListModel
 	public function getAvailableYears(): array
 	{
 		$db = Factory::getDbo();
+		$groupId = MemberGroupHelper::getGroupId($db);
 		$query = $db->getQuery(true)
-			->select('DISTINCT YEAR(' . $db->quoteName('entry_date') . ') AS ' . $db->quoteName('year'))
-			->from($db->quoteName('#__arbeitsstunden_entries'))
+			->select('DISTINCT YEAR(' . $db->quoteName('a.entry_date') . ') AS ' . $db->quoteName('year'))
+			->from($db->quoteName('#__arbeitsstunden_entries', 'a'))
+			->join('INNER', $db->quoteName('#__user_usergroup_map', 'member_map')
+				. ' ON ' . $db->quoteName('member_map.user_id') . ' = ' . $db->quoteName('a.user_id')
+				. ' AND ' . $db->quoteName('member_map.group_id') . ' = ' . $groupId)
 			->order($db->quoteName('year') . ' DESC');
 		$db->setQuery($query);
 		$years = array_map('intval', $db->loadColumn());
 		$query = $db->getQuery(true)
-			->select('DISTINCT ' . $db->quoteName('year'))
-			->from($db->quoteName('#__arbeitsstunden_settlements'))
-			->order($db->quoteName('year') . ' DESC');
+			->select('DISTINCT ' . $db->quoteName('s.year'))
+			->from($db->quoteName('#__arbeitsstunden_settlements', 's'))
+			->join('INNER', $db->quoteName('#__user_usergroup_map', 'settlement_map')
+				. ' ON ' . $db->quoteName('settlement_map.user_id') . ' = ' . $db->quoteName('s.user_id')
+				. ' AND ' . $db->quoteName('settlement_map.group_id') . ' = ' . $groupId)
+			->order($db->quoteName('s.year') . ' DESC');
 		$db->setQuery($query);
 		$settlementYears = array_map('intval', $db->loadColumn());
 		$years = array_values(array_unique(array_merge($years, $settlementYears)));
@@ -121,9 +137,13 @@ class EntriesModel extends ListModel
 	public function getUsersWithExemptions(): array
 	{
 		$db = Factory::getDbo();
+		$groupId = MemberGroupHelper::getGroupId($db);
 		$query = $db->getQuery(true)
 			->select([$db->quoteName('u.id'), $db->quoteName('u.name'), 'COALESCE(' . $db->quoteName('ms.exempt') . ', 0) AS ' . $db->quoteName('exempt')])
 			->from($db->quoteName('#__users', 'u'))
+			->join('INNER', $db->quoteName('#__user_usergroup_map', 'member_map')
+				. ' ON ' . $db->quoteName('member_map.user_id') . ' = ' . $db->quoteName('u.id')
+				. ' AND ' . $db->quoteName('member_map.group_id') . ' = ' . $groupId)
 			->join('LEFT', $db->quoteName('#__arbeitsstunden_member_settings', 'ms') . ' ON ' . $db->quoteName('ms.user_id') . ' = ' . $db->quoteName('u.id'))
 			->where($db->quoteName('u.block') . ' = 0')
 			->order($db->quoteName('u.name') . ' ASC');
@@ -220,16 +240,26 @@ class EntriesModel extends ListModel
 	public function setExemptions(array $userIds): void
 	{
 		$db = Factory::getDbo();
+		$groupId = MemberGroupHelper::getGroupId($db);
+		$userIds = array_values(array_unique(array_filter(array_map('intval', $userIds), static function ($userId) {
+			return $userId > 0;
+		})));
+
+		foreach ($userIds as $userId) {
+			if (!MemberGroupHelper::isMember($db, $userId, $groupId)) {
+				throw new \RuntimeException('Befreiungen können nur für Benutzer aus der Gruppe "Mitglieder" verwaltet werden.');
+			}
+		}
+
 		$query = $db->getQuery(true)
 			->update($db->quoteName('#__arbeitsstunden_member_settings'))
-			->set($db->quoteName('exempt') . ' = 0');
+			->set($db->quoteName('exempt') . ' = 0')
+			->where($db->quoteName('user_id') . ' IN (SELECT ' . $db->quoteName('user_id')
+				. ' FROM ' . $db->quoteName('#__user_usergroup_map')
+				. ' WHERE ' . $db->quoteName('group_id') . ' = ' . $groupId . ')');
 		$db->setQuery($query)->execute();
 
-		foreach (array_unique(array_map('intval', $userIds)) as $userId) {
-			if ($userId < 1) {
-				continue;
-			}
-
+		foreach ($userIds as $userId) {
 			$query = $db->getQuery(true)
 				->select('1')
 				->from($db->quoteName('#__arbeitsstunden_member_settings'))
