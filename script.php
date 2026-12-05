@@ -33,7 +33,8 @@ class Com_ArbeitsstundenInstallerScript
 		$query = $db->getQuery(true)
 			->select($db->quoteName('id'))
 			->from($db->quoteName('#__usergroups'))
-			->where($db->quoteName('title') . ' IN (' . $db->quote('Public') . ',' . $db->quote('Registered') . ')');
+			// Joomla's built-in Public and Registered groups have stable IDs; their titles can change.
+			->where($db->quoteName('id') . ' IN (1, 2)');
 		$db->setQuery($query);
 		$parentGroupIds = array_map('strval', $db->loadColumn());
 

@@ -37,6 +37,8 @@ Bei einem Update einer älteren Installation bleibt deren bisherige Datenbankspa
 - Mitglieder mit der Berechtigung „Abrechnung für Mitglieder markieren“ können alle Jahressummen sehen und den Abrechnungsstatus pro Benutzer und Jahr umschalten. Joomla-Administratoren können dies ebenfalls.
 - Mitglieder, Vorstand und Eintragsverwalter sehen den Abrechnungsstatus. Für ein bereits abgerechnetes Benutzerjahr können nur Joomla-Administratoren weitere Einträge anlegen.
 - Die Berechtigungen werden in **Komponenten → Arbeitsstunden → Optionen → Berechtigungen** für die gewünschten Gruppen, einschließlich „Public“, konfiguriert.
+- „Public“ und „Registered“ sind Joomla-Elterngruppen. Für sie sollten Berechtigungen auf **Vererbt** stehen, wenn Untergruppen eigene Rechte erhalten sollen. Ein explizites „Nicht erlaubt“ auf einer Elterngruppe sperrt deren Untergruppen ebenfalls.
+- Ab Version 1.4.5 werden geerbte Berechtigungen beim Speichern korrekt verarbeitet und nicht mehr in explizite Verweigerungen umgewandelt.
 
 ## Updates
 
@@ -51,5 +53,6 @@ den Feed samt SHA-256-Prüfsumme. Das Repository benötigt dafür die Berechtigu
 Die lokale Datei `zugangsdaten.txt` ist durch `.gitignore` ausgeschlossen und darf
 nicht in das öffentliche Repository hochgeladen werden.
 
-Die erste Installation von Version 1.4.2 muss noch manuell erfolgen; danach werden
+Bei Installationen vor Version 1.4.2 muss zunächst eine Version ab 1.4.2 manuell
+installiert werden, damit Joomla den Update-Server registriert. Danach werden
 neue Versionen über **System → Update → Erweiterungen** angeboten.
