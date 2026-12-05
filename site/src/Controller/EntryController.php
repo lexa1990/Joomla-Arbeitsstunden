@@ -8,7 +8,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
-
+use SMC\Component\Arbeitsstunden\Site\Helper\MemberGroupHelper;
 class EntryController extends BaseController
 {
 	public function save(): void
@@ -55,8 +55,8 @@ class EntryController extends BaseController
 		$date = \DateTime::createFromFormat('!Y-m-d', $entryDate);
 		$hours = $data['hours'] ?? '';
 
-		if (!$userId || !$this->userExists($db, $userId)) {
-			throw new \RuntimeException('Bitte wählen Sie einen gültigen Joomla-Benutzer aus.');
+		if (!$userId || !MemberGroupHelper::isMember($db, $userId)) {
+			throw new \RuntimeException('Bitte wählen Sie einen Benutzer aus der Joomla-Benutzergruppe "Mitglieder" aus.');
 		}
 
 		if (!$date || $date->format('Y-m-d') !== $entryDate) {
@@ -158,6 +158,10 @@ class EntryController extends BaseController
 		$db->setQuery($query);
 		$ownerId = $db->loadResult();
 
+				if ($ownerId && !MemberGroupHelper::isMember($db, (int) $ownerId)) {
+								throw new \RuntimeException('Der Stundeneintrag wurde nicht gefunden.', 404);
+				}
+		
 		if (!$ownerId) {
 			throw new \RuntimeException('Der Stundeneintrag wurde nicht gefunden.', 404);
 		}
