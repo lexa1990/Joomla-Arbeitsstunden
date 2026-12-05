@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+	<fieldset name="arbeitsstunden" label="COM_ARBEITSSTUNDEN_SETTINGS">
+		<field name="required_hours" type="number" label="COM_ARBEITSSTUNDEN_REQUIRED_HOURS" description="COM_ARBEITSSTUNDEN_REQUIRED_HOURS_DESC" min="0" step="0.25" default="0" />
+		<field name="cost_per_missing_hour" type="number" label="COM_ARBEITSSTUNDEN_COST_PER_MISSING_HOUR" description="COM_ARBEITSSTUNDEN_COST_PER_MISSING_HOUR_DESC" min="0" step="0.01" default="0" />
+		<field name="exempt_under_age" type="number" label="COM_ARBEITSSTUNDEN_EXEMPT_UNDER_AGE" description="COM_ARBEITSSTUNDEN_EXEMPT_UNDER_AGE_DESC" min="0" max="120" step="1" default="0" />
+		<field name="exempt_over_age" type="number" label="COM_ARBEITSSTUNDEN_EXEMPT_OVER_AGE" description="COM_ARBEITSSTUNDEN_EXEMPT_OVER_AGE_DESC" min="0" max="120" step="1" default="0" />
+	</fieldset>
+	<fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL">
+		<field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" component="com_arbeitsstunden" section="component" />
+	</fieldset>
+</config>

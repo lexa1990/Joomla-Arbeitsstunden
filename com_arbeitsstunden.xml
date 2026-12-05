@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" method="upgrade" version="6.0">
+	<name>COM_ARBEITSSTUNDEN</name>
+	<author>SMC</author>
+	<creationDate>2026-11</creationDate>
+	<version>1.4.2</version>
+	<description>COM_ARBEITSSTUNDEN_XML_DESCRIPTION</description>
+	<namespace path="src">SMC\Component\Arbeitsstunden</namespace>
+	<scriptfile>script.php</scriptfile>
+	<files folder="site">
+		<filename>metadata.xml</filename>
+		<folder>services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+	</files>
+	<languages folder="site">
+		<language tag="de-DE">language/de-DE/com_arbeitsstunden.ini</language>
+	</languages>
+	<install>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+		</sql>
+	</install>
+	<uninstall>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+		</sql>
+	</uninstall>
+	<update>
+		<schemas>
+			<schemapath type="mysql">sql/updates/mysql</schemapath>
+		</schemas>
+	</update>
+	<updateservers>
+		<server type="extension" name="Arbeitsstunden Updates">https://raw.githubusercontent.com/lexa1990/Joomla-Arbeitsstunden/main/updates.xml</server>
+	</updateservers>
+	<administration>
+		<menu link="option=com_arbeitsstunden&amp;view=entries">COM_ARBEITSSTUNDEN</menu>
+		<files folder="administrator">
+			<filename>access.xml</filename>
+			<filename>config.xml</filename>
+			<folder>services</folder>
+			<folder>sql</folder>
+			<folder>src</folder>
+			<folder>tmpl</folder>
+		</files>
+		<languages folder="administrator">
+			<language tag="de-DE">language/de-DE/com_arbeitsstunden.ini</language>
+			<language tag="de-DE">language/de-DE/com_arbeitsstunden.sys.ini</language>
+		</languages>
+	</administration>
+	<media destination="com_arbeitsstunden" folder="media">
+		<filename>index.html</filename>
+	</media>
+</extension>
