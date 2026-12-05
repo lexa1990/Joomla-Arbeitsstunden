@@ -8,6 +8,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
+use SMC\Component\Arbeitsstunden\Administrator\Helper\MemberGroupHelper;
 use SMC\Component\Arbeitsstunden\Administrator\Table\EntryTable;
 
 class EntryController extends BaseController
@@ -92,7 +93,15 @@ class EntryController extends BaseController
 		$id = $this->input->post->getInt('id');
 		$table = new EntryTable(Factory::getDbo());
 
-		if (!$id || !$table->delete($id)) {
+		if (!$id || !$table->load($id)) {
+			throw new \RuntimeException('Der Stundeneintrag wurde nicht gefunden.', 404);
+		}
+
+		if (!MemberGroupHelper::isMember(Factory::getDbo(), (int) $table->user_id)) {
+			throw new \RuntimeException('Der Stundeneintrag wurde nicht gefunden.', 404);
+		}
+
+		if (!$table->delete($id)) {
 			throw new \RuntimeException($table->getError() ?: 'Der Stundeneintrag konnte nicht gelöscht werden.');
 		}
 
