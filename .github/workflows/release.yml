@@ -1,0 +1,98 @@
+name: Publish Joomla update
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+
+      - name: Validate release version
+        id: version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag must use vMAJOR.MINOR.PATCH format." >&2
+            exit 1
+          fi
+          manifest_version="$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("com_arbeitsstunden.xml").findtext("version"))')"
+          if [[ "$version" != "$manifest_version" ]]; then
+            echo "Tag version $version does not match manifest version $manifest_version." >&2
+            exit 1
+          fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build installable package
+        id: package
+        run: |
+          mkdir -p dist
+          zip -r dist/com_arbeitsstunden.zip administrator media site sql script.php com_arbeitsstunden.xml
+          echo "sha256=$(sha256sum dist/com_arbeitsstunden.zip | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Arbeitsstunden ${{ steps.version.outputs.value }}
+          generate_release_notes: true
+          files: dist/com_arbeitsstunden.zip
+
+      - name: Update Joomla update feed
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
+        shell: bash
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+
+          version = os.environ["VERSION"]
+          checksum = os.environ["SHA256"]
+          update = ET.Element("update")
+          for name, value in (
+              ("name", "Arbeitsstunden"),
+              ("description", "Arbeitsstunden-Komponente fuer Joomla"),
+              ("element", "com_arbeitsstunden"),
+              ("type", "component"),
+              ("version", version),
+              ("infourl", "https://github.com/lexa1990/Joomla-Arbeitsstunden"),
+          ):
+              ET.SubElement(update, name).text = value
+          downloads = ET.SubElement(update, "downloads")
+          download = ET.SubElement(
+              downloads,
+              "downloadurl",
+              {"type": "full", "format": "zip"},
+          )
+          download.text = (
+              "https://github.com/lexa1990/Joomla-Arbeitsstunden/releases/download/"
+              f"v{version}/com_arbeitsstunden.zip"
+          )
+          ET.SubElement(update, "sha256").text = checksum
+          ET.SubElement(update, "targetplatform", {"name": "joomla", "version": "6.*"})
+
+          root = ET.Element("updates")
+          root.append(update)
+          ET.indent(root, space="  ")
+          ET.ElementTree(root).write(
+              "updates.xml",
+              encoding="UTF-8",
+              xml_declaration=True,
+          )
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates.xml
+          git commit -m "Update Joomla update feed to v${VERSION}"
+          git push origin main
